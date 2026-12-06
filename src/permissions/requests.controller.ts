@@ -1,7 +1,7 @@
 import { Controller, Get, Param, UseGuards } from '@nestjs/common';
 import { CurrentUser, IdentityGuard } from './identity.guard';
 import { RequestStatusService } from './request-status.service';
-import { RequestStatusView, User } from './types';
+import type { RequestStatusView, User } from './types';
 
 @Controller('requests')
 @UseGuards(IdentityGuard)
