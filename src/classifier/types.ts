@@ -1,3 +1,4 @@
+import { OutgoingMessage } from '../shared/outbox';
 import { Channel, RequestFields, Stage, WorkType } from '../shared/types';
 
 /**
@@ -67,12 +68,8 @@ export interface IncomingMessage {
   fields: ExtractedFields;
 }
 
-/** A message for the requester. It goes out through the channel they used. */
-export interface Reply {
-  channel: Channel;
-  to: string;
-  text: string;
-}
+/** The message the classifier sent to the requester, as the outbox got it. */
+export type Reply = OutgoingMessage;
 
 export interface ClassifierResult {
   requestId: string;

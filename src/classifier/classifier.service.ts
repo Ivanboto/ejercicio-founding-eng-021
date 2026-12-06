@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { AUDIT_ACTION, AuditLog } from '../shared/audit-log';
+import { Outbox, OutgoingMessage } from '../shared/outbox';
 import { ContentStore, RequestRegistry, UserStore } from '../shared/stores';
 import { RequestContent, RequestFields, RequestRecord, STAGE, Stage, User, WORK_TYPE } from '../shared/types';
 import { pickAssignee } from './assignment';
@@ -23,6 +24,7 @@ export class ClassifierService {
     private readonly registry: RequestRegistry,
     private readonly contents: ContentStore,
     private readonly audit: AuditLog,
+    private readonly outbox: Outbox,
   ) {}
 
   handleMessage(incoming: IncomingMessage): ClassifierResult {
@@ -84,15 +86,18 @@ export class ClassifierService {
       codes: classification.reasons,
     });
 
+    const reply: OutgoingMessage = {
+      channel: request.channel,
+      to: requester.email,
+      text: buildReplyText(this.replyDetails(request, classification)),
+    };
+    this.outbox.send(reply);
+
     return {
       ...this.resultFor(request, classification),
       created: true,
       changed: true,
-      reply: {
-        channel: request.channel,
-        to: requester.email,
-        text: buildReplyText(this.replyDetails(request, classification)),
-      },
+      reply,
     };
   }
 
@@ -137,11 +142,16 @@ export class ClassifierService {
       codes: after.reasons,
     });
 
+    const reply = changed ? this.changeNotice(request, after) : null;
+    if (reply) {
+      this.outbox.send(reply);
+    }
+
     return {
       ...this.resultFor(request, after),
       created: false,
       changed,
-      reply: changed ? this.changeNotice(request, after) : null,
+      reply,
     };
   }
 
@@ -164,7 +174,7 @@ export class ClassifierService {
   }
 
   /** The notice goes to whoever made the request, not to whoever wrote now. */
-  private changeNotice(request: RequestRecord, classification: Classification) {
+  private changeNotice(request: RequestRecord, classification: Classification): OutgoingMessage | null {
     const requester = this.users.findById(request.requesterId);
     if (!requester) {
       return null;

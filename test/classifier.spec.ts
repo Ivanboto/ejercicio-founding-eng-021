@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { ExtractedFields, FIELD, OUTCOME, REASON } from '../src/classifier/types';
 import { USER_EMAIL_HEADER } from '../src/permissions/identity.guard';
 import { AUDIT_ACTION, AuditLog } from '../src/shared/audit-log';
+import { Outbox } from '../src/shared/outbox';
 import { ContentStore, RequestRegistry } from '../src/shared/stores';
 import { CHANNEL, REQUEST_TYPE, STAGE, WORK_TYPE } from '../src/shared/types';
 
@@ -49,6 +50,7 @@ describe('POST /classifier/messages', () => {
   let app: INestApplication;
   let audit: AuditLog;
   let contents: ContentStore;
+  let outbox: Outbox;
   let registry: RequestRegistry;
 
   beforeEach(async () => {
@@ -57,6 +59,7 @@ describe('POST /classifier/messages', () => {
     await app.init();
     audit = app.get(AuditLog);
     contents = app.get(ContentStore);
+    outbox = app.get(Outbox);
     registry = app.get(RequestRegistry);
   });
 
@@ -102,6 +105,8 @@ describe('POST /classifier/messages', () => {
           'Fecha límite: 2026-12-21.',
         ].join('\n'),
       });
+      // The confirmation is sent, not only returned to the caller.
+      expect(outbox.all()).toEqual([response.body.reply]);
     });
   });
 

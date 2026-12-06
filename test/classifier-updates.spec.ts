@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { ExtractedFields, FIELD, OUTCOME, REASON } from '../src/classifier/types';
 import { USER_EMAIL_HEADER } from '../src/permissions/identity.guard';
 import { AUDIT_ACTION, AuditLog } from '../src/shared/audit-log';
+import { Outbox } from '../src/shared/outbox';
 import { ContentStore, RequestRegistry } from '../src/shared/stores';
 import { CHANNEL, REQUEST_TYPE, STAGE, WORK_TYPE } from '../src/shared/types';
 
@@ -40,6 +41,7 @@ describe('POST /classifier/messages with new information about a request', () =>
   let app: INestApplication;
   let audit: AuditLog;
   let contents: ContentStore;
+  let outbox: Outbox;
   let registry: RequestRegistry;
 
   beforeEach(async () => {
@@ -48,6 +50,7 @@ describe('POST /classifier/messages with new information about a request', () =>
     await app.init();
     audit = app.get(AuditLog);
     contents = app.get(ContentStore);
+    outbox = app.get(Outbox);
     registry = app.get(RequestRegistry);
   });
 
@@ -216,6 +219,9 @@ describe('POST /classifier/messages with new information about a request', () =>
           'Legales lo va a revisar antes de avanzar.',
         ].join('\n'),
       });
+      // The outbox has the first confirmation and then this notice.
+      expect(outbox.all()).toHaveLength(2);
+      expect(outbox.all()[1]).toEqual(response.body.reply);
     });
 
     it('shows the new status to the requester through the permissions API', async () => {
@@ -271,6 +277,8 @@ describe('POST /classifier/messages with new information about a request', () =>
 
       expect(response.status).toBe(200);
       expect(response.body).toMatchObject({ changed: false, reply: null });
+      // Only the first confirmation went out.
+      expect(outbox.all()).toHaveLength(1);
       expect(registry.findById(requestId)).toEqual(before);
       expect(contents.findByRequestId(requestId)?.messages).toEqual([
         FIRST_MESSAGE,
