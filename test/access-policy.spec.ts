@@ -1,5 +1,13 @@
 import { decideAccess } from '../src/permissions/access-policy';
-import { REQUEST_TYPE, RequestRecord, ROLE, STAGE, User, WORK_TYPE } from '../src/shared/types';
+import {
+  CHANNEL,
+  REQUEST_TYPE,
+  RequestRecord,
+  ROLE,
+  STAGE,
+  User,
+  WORK_TYPE,
+} from '../src/shared/types';
 
 const requester: User = { id: 'laura', email: 'laura@empresa.example', name: 'Laura', area: 'Compras', role: ROLE.EMPLOYEE };
 const assignee: User = { id: 'ana', email: 'ana@empresa.example', name: 'Ana', area: 'Legales', role: ROLE.LEGAL };
@@ -12,6 +20,7 @@ const request: RequestRecord = {
   stage: STAGE.IN_PROGRESS,
   workType: WORK_TYPE.TEMPLATES,
   requesterId: requester.id,
+  channel: CHANNEL.MAILBOX,
   assigneeId: assignee.id,
   dueDate: '2026-12-14',
   missingInfo: [],

@@ -34,6 +34,14 @@ export const REQUEST_TYPE = {
 
 export type RequestType = (typeof REQUEST_TYPE)[keyof typeof REQUEST_TYPE];
 
+/** Where a request came in. Answers and notices go out the same way. */
+export const CHANNEL = {
+  MAILBOX: 'mailbox',
+  BOT: 'bot',
+} as const;
+
+export type Channel = (typeof CHANNEL)[keyof typeof CHANNEL];
+
 export const STAGE = {
   PENDING_INFO: 'pending_info',
   PENDING_LEGAL_DECISION: 'pending_legal_decision',
@@ -76,6 +84,7 @@ export interface RequestRecord {
   /** Which kind of Legal work it needs. Null while information is missing. */
   workType: WorkType | null;
   requesterId: string;
+  channel: Channel;
   /** Null while information is missing: nobody works on it yet. */
   assigneeId: string | null;
   dueDate: string | null;

@@ -2,11 +2,11 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { CHANNEL, ExtractedFields, FIELD, OUTCOME, REASON } from '../src/classifier/types';
+import { ExtractedFields, FIELD, OUTCOME, REASON } from '../src/classifier/types';
 import { USER_EMAIL_HEADER } from '../src/permissions/identity.guard';
 import { AUDIT_ACTION, AuditLog } from '../src/shared/audit-log';
 import { ContentStore, RequestRegistry } from '../src/shared/stores';
-import { REQUEST_TYPE, STAGE, WORK_TYPE } from '../src/shared/types';
+import { CHANNEL, REQUEST_TYPE, STAGE, WORK_TYPE } from '../src/shared/types';
 
 const LAURA = 'laura.gomez@empresa.example';
 const MARTIN = 'martin.ruiz@empresa.example';

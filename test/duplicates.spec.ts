@@ -1,5 +1,5 @@
 import { findPossibleDuplicate } from '../src/classifier/duplicates';
-import { REQUEST_TYPE, RequestRecord, STAGE, WORK_TYPE } from '../src/shared/types';
+import { CHANNEL, REQUEST_TYPE, RequestRecord, STAGE, WORK_TYPE } from '../src/shared/types';
 
 const openRequest: RequestRecord = {
   id: 'REQ-1',
@@ -7,6 +7,7 @@ const openRequest: RequestRecord = {
   stage: STAGE.IN_PROGRESS,
   workType: WORK_TYPE.TEMPLATES,
   requesterId: 'laura',
+  channel: CHANNEL.MAILBOX,
   assigneeId: 'ana',
   dueDate: '2026-12-14',
   missingInfo: [],
@@ -19,6 +20,7 @@ const counterpartyOf = (requestId: string): string | null => COUNTERPARTIES[requ
 
 const sameAsOpenRequest = {
   requesterId: 'laura',
+  channel: CHANNEL.MAILBOX,
   type: REQUEST_TYPE.NDA,
   counterparty: 'Acme S.A.',
 };

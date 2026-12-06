@@ -1,4 +1,4 @@
-import { RequestFields, Stage, WorkType } from '../shared/types';
+import { Channel, RequestFields, Stage, WorkType } from '../shared/types';
 
 /**
  * The contract between the intake agent and the classifier. The agent always
@@ -52,13 +52,6 @@ export interface Classification {
   workType: WorkType | null;
 }
 
-export const CHANNEL = {
-  MAILBOX: 'mailbox',
-  BOT: 'bot',
-} as const;
-
-export type Channel = (typeof CHANNEL)[keyof typeof CHANNEL];
-
 /** What the intake agent sends for each message that arrives. */
 export interface IncomingMessage {
   channel: Channel;
@@ -66,10 +59,15 @@ export interface IncomingMessage {
   senderEmail: string;
   message: string;
   attachments: string[];
+  /**
+   * Set when the message belongs to a request that already exists, for
+   * example because it came in the same mail thread. Null for a new request.
+   */
+  requestId: string | null;
   fields: ExtractedFields;
 }
 
-/** The answer for the requester. It goes out through the channel they used. */
+/** A message for the requester. It goes out through the channel they used. */
 export interface Reply {
   channel: Channel;
   to: string;
@@ -78,6 +76,10 @@ export interface Reply {
 
 export interface ClassifierResult {
   requestId: string;
+  /** True when the message started a new request. */
+  created: boolean;
+  /** True when the message changed how the request is classified. */
+  changed: boolean;
   outcome: Outcome;
   stage: Stage;
   reasons: Reason[];
@@ -85,5 +87,6 @@ export interface ClassifierResult {
   workType: WorkType | null;
   assignee: string | null;
   possibleDuplicateOf: string | null;
-  reply: Reply;
+  /** Null when there is nothing new to tell the requester. */
+  reply: Reply | null;
 }

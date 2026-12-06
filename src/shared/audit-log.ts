@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common';
 export const AUDIT_ACTION = {
   READ_STATUS: 'read_status',
   REQUEST_CREATED: 'request_created',
+  INFORMATION_ADDED: 'information_added',
+  REQUEST_RECLASSIFIED: 'request_reclassified',
 } as const;
 
 export const AUDIT_OUTCOME = {

@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { ClassifierService } from './classifier.service';
 import { parseIncomingMessage } from './parse-message';
 import type { ClassifierResult } from './types';
@@ -13,7 +14,12 @@ export class ClassifierController {
   constructor(private readonly classifier: ClassifierService) {}
 
   @Post('messages')
-  handleMessage(@Body() body: unknown): ClassifierResult {
-    return this.classifier.handleMessage(parseIncomingMessage(body));
+  handleMessage(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) response: Response,
+  ): ClassifierResult {
+    const result = this.classifier.handleMessage(parseIncomingMessage(body));
+    response.status(result.created ? HttpStatus.CREATED : HttpStatus.OK);
+    return result;
   }
 }

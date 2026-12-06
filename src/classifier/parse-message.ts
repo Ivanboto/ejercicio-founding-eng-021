@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { REQUEST_TYPE, RequestType } from '../shared/types';
-import { CHANNEL, Channel, ExtractedFields, IncomingMessage } from './types';
+import { CHANNEL, Channel, REQUEST_TYPE, RequestType } from '../shared/types';
+import { ExtractedFields, IncomingMessage } from './types';
 
 const REQUEST_TYPES: readonly string[] = Object.values(REQUEST_TYPE);
 const CHANNELS: readonly string[] = Object.values(CHANNEL);
@@ -14,7 +14,7 @@ export function parseIncomingMessage(body: unknown): IncomingMessage {
     throw new BadRequestException('The body must be an object');
   }
 
-  const { channel, senderEmail, message, attachments, fields } = body;
+  const { channel, senderEmail, message, attachments, requestId, fields } = body;
 
   if (typeof channel !== 'string' || !CHANNELS.includes(channel)) {
     throw new BadRequestException(`channel must be one of: ${CHANNELS.join(', ')}`);
@@ -28,6 +28,9 @@ export function parseIncomingMessage(body: unknown): IncomingMessage {
   if (attachments !== undefined && !isStringArray(attachments)) {
     throw new BadRequestException('attachments must be a list of file names');
   }
+  if (requestId !== undefined && requestId !== null && typeof requestId !== 'string') {
+    throw new BadRequestException('requestId must be a text or null');
+  }
   if (!isRecord(fields)) {
     throw new BadRequestException('fields is required');
   }
@@ -37,6 +40,7 @@ export function parseIncomingMessage(body: unknown): IncomingMessage {
     senderEmail,
     message,
     attachments: attachments ?? [],
+    requestId: requestId ?? null,
     fields: parseFields(fields),
   };
 }

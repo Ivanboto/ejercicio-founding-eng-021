@@ -1,5 +1,6 @@
 import { pickAssignee } from '../src/classifier/assignment';
 import {
+  CHANNEL,
   REQUEST_TYPE,
   RequestRecord,
   ROLE,
@@ -36,6 +37,7 @@ const openRequestOf = (assigneeId: string): RequestRecord => ({
   stage: STAGE.IN_PROGRESS,
   workType: WORK_TYPE.TEMPLATES,
   requesterId: 'laura',
+  channel: CHANNEL.MAILBOX,
   assigneeId,
   dueDate: '2026-12-14',
   missingInfo: [],

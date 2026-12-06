@@ -60,10 +60,10 @@ describe('GET /requests/:id/status', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       id: 'REQ-1001',
-      stage: STAGE.PENDING_INFO,
+      stage: STAGE.IN_PROGRESS,
       assignee: 'Ana Pérez',
       dueDate: '2026-12-14',
-      missingInfo: ['Domicilio legal de la contraparte'],
+      missingInfo: [],
     });
 
     const content = contentOf(EXISTING_REQUEST);
@@ -81,14 +81,14 @@ describe('GET /requests/:id/status', () => {
     const response = await getStatus(EXISTING_REQUEST, ANA);
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.PENDING_INFO });
+    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.IN_PROGRESS });
   });
 
   it('returns the status, and no content, to a Legal member without the request assigned', async () => {
     const response = await getStatus(EXISTING_REQUEST, PEDRO);
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.PENDING_INFO });
+    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.IN_PROGRESS });
     expect(JSON.stringify(response.body)).not.toContain(counterpartyOf(EXISTING_REQUEST));
   });
 
@@ -101,7 +101,7 @@ describe('GET /requests/:id/status', () => {
     expect(unauthorized.status).toBe(nonexistent.status);
 
     const raw = JSON.stringify(unauthorized.body);
-    expect(raw).not.toContain(STAGE.PENDING_INFO);
+    expect(raw).not.toContain(STAGE.IN_PROGRESS);
     expect(raw).not.toContain('Ana');
     expect(raw).not.toContain(counterpartyOf(EXISTING_REQUEST));
   });

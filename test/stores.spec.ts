@@ -1,5 +1,6 @@
 import { ContentStore, RequestRegistry } from '../src/shared/stores';
 import {
+  CHANNEL,
   REQUEST_TYPE,
   RequestContent,
   RequestRecord,
@@ -12,6 +13,7 @@ const newRequest: Omit<RequestRecord, 'id'> = {
   stage: STAGE.IN_PROGRESS,
   workType: WORK_TYPE.TEMPLATES,
   requesterId: 'laura',
+  channel: CHANNEL.MAILBOX,
   assigneeId: 'ana',
   dueDate: '2026-12-20',
   missingInfo: [],

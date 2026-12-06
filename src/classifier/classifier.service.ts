@@ -1,15 +1,20 @@
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { AUDIT_ACTION, AuditLog } from '../shared/audit-log';
 import { ContentStore, RequestRegistry, UserStore } from '../shared/stores';
-import { STAGE, Stage, User, WORK_TYPE } from '../shared/types';
+import { RequestContent, RequestFields, RequestRecord, STAGE, Stage, User, WORK_TYPE } from '../shared/types';
 import { pickAssignee } from './assignment';
 import { classify } from './classify';
 import { findPossibleDuplicate } from './duplicates';
 import { FIELD_LABEL } from './field-labels';
-import { buildReplyText } from './reply';
+import { buildChangeNoticeText, buildReplyText } from './reply';
 import { Classification, ClassifierResult, IncomingMessage, OUTCOME } from './types';
 
 const UNKNOWN_SENDER_MESSAGE = 'A new request must come from a known employee';
+const REQUEST_NOT_FOUND_MESSAGE = 'Request not found';
+const REQUEST_COMPLETED_MESSAGE = 'The request is already completed';
+
+/** Who the audit log names when a message comes from outside the company. */
+const EXTERNAL_SENDER = 'external';
 
 @Injectable()
 export class ClassifierService {
@@ -21,6 +26,12 @@ export class ClassifierService {
   ) {}
 
   handleMessage(incoming: IncomingMessage): ClassifierResult {
+    return incoming.requestId
+      ? this.addInformation(incoming.requestId, incoming)
+      : this.registerRequest(incoming);
+  }
+
+  private registerRequest(incoming: IncomingMessage): ClassifierResult {
     const requester = this.users.findByEmail(incoming.senderEmail);
     if (!requester) {
       throw new UnprocessableEntityException(UNKNOWN_SENDER_MESSAGE);
@@ -42,19 +53,18 @@ export class ClassifierService {
     const assignee = classification.workType
       ? pickAssignee(classification.workType, this.users.findAll(), openRequests)
       : null;
-    const stage = stageFor(classification, possibleDuplicateOf);
-    const missingLabels = classification.missingFields.map((field) => FIELD_LABEL[field]);
 
     // The registry gets the status. Everything that names the counterparty
     // or describes the contract goes to the content store.
     const request = this.registry.create({
       type: incoming.fields.requestType,
-      stage,
+      stage: stageFor(classification, possibleDuplicateOf),
       workType: classification.workType,
       requesterId: requester.id,
+      channel: incoming.channel,
       assigneeId: assignee?.id ?? null,
       dueDate: incoming.fields.neededBy,
-      missingInfo: missingLabels,
+      missingInfo: missingLabels(classification),
       possibleDuplicateOf,
       contentViewerIds: [],
     });
@@ -75,27 +85,126 @@ export class ClassifierService {
     });
 
     return {
+      ...this.resultFor(request, classification),
+      created: true,
+      changed: true,
+      reply: {
+        channel: request.channel,
+        to: requester.email,
+        text: buildReplyText(this.replyDetails(request, classification)),
+      },
+    };
+  }
+
+  /**
+   * New information about a request that already exists: the requester
+   * completes a field, or the counterparty answers. The same rules run again
+   * on everything known so far, so a standard request stops being standard
+   * as soon as a message brings a condition out of the ordinary.
+   */
+  private addInformation(requestId: string, incoming: IncomingMessage): ClassifierResult {
+    const request = this.registry.findById(requestId);
+    const stored = this.contents.findByRequestId(requestId);
+    if (!request || !stored) {
+      throw new NotFoundException(REQUEST_NOT_FOUND_MESSAGE);
+    }
+    if (request.stage === STAGE.COMPLETED) {
+      throw new UnprocessableEntityException(REQUEST_COMPLETED_MESSAGE);
+    }
+
+    const updated: RequestContent = {
+      requestId,
+      fields: mergeFields(stored.fields, incoming.fields),
+      messages: [...stored.messages, incoming.message],
+      documents: [...stored.documents, ...incoming.attachments],
+    };
+    this.contents.save(updated);
+
+    const before = classify(stored.fields, stored.documents);
+    const after = classify(updated.fields, updated.documents);
+    const changed = !sameClassification(before, after);
+
+    if (changed) {
+      this.reclassify(request, after, updated.fields);
+    }
+
+    const sender = this.users.findByEmail(incoming.senderEmail);
+    this.audit.record({
+      userId: sender?.id ?? EXTERNAL_SENDER,
+      action: changed ? AUDIT_ACTION.REQUEST_RECLASSIFIED : AUDIT_ACTION.INFORMATION_ADDED,
+      requestId,
+      outcome: after.outcome,
+      codes: after.reasons,
+    });
+
+    return {
+      ...this.resultFor(request, after),
+      created: false,
+      changed,
+      reply: changed ? this.changeNotice(request, after) : null,
+    };
+  }
+
+  private reclassify(request: RequestRecord, classification: Classification, fields: RequestFields): void {
+    const keepsAssignee = request.assigneeId !== null && request.workType === classification.workType;
+    const openRequests = this.registry.findOpen().filter((open) => open.id !== request.id);
+    const assignee =
+      classification.workType && !keepsAssignee
+        ? pickAssignee(classification.workType, this.users.findAll(), openRequests)
+        : null;
+
+    this.registry.update(request.id, {
+      type: fields.requestType,
+      stage: stageFor(classification, request.possibleDuplicateOf),
+      workType: classification.workType,
+      assigneeId: keepsAssignee ? request.assigneeId : (assignee?.id ?? null),
+      dueDate: fields.neededBy,
+      missingInfo: missingLabels(classification),
+    });
+  }
+
+  /** The notice goes to whoever made the request, not to whoever wrote now. */
+  private changeNotice(request: RequestRecord, classification: Classification) {
+    const requester = this.users.findById(request.requesterId);
+    if (!requester) {
+      return null;
+    }
+    return {
+      channel: request.channel,
+      to: requester.email,
+      text: buildChangeNoticeText(this.replyDetails(request, classification)),
+    };
+  }
+
+  private replyDetails(request: RequestRecord, classification: Classification) {
+    return {
       requestId: request.id,
       outcome: classification.outcome,
-      stage,
+      missingLabels: request.missingInfo,
+      assigneeName: this.assigneeName(request),
+      dueDate: request.dueDate,
+      possibleDuplicateOf: request.possibleDuplicateOf,
+    };
+  }
+
+  private resultFor(request: RequestRecord, classification: Classification) {
+    return {
+      requestId: request.id,
+      outcome: classification.outcome,
+      stage: request.stage,
       reasons: classification.reasons,
       missingFields: classification.missingFields,
       workType: classification.workType,
-      assignee: assignee?.name ?? null,
-      possibleDuplicateOf,
-      reply: {
-        channel: incoming.channel,
-        to: requester.email,
-        text: buildReplyText({
-          requestId: request.id,
-          outcome: classification.outcome,
-          missingLabels,
-          assigneeName: assigneeName(assignee),
-          dueDate: request.dueDate,
-          possibleDuplicateOf,
-        }),
-      },
+      assignee: this.assigneeName(request),
+      possibleDuplicateOf: request.possibleDuplicateOf,
     };
+  }
+
+  private assigneeName(request: RequestRecord): string | null {
+    const assignee: User | undefined = request.assigneeId
+      ? this.users.findById(request.assigneeId)
+      : undefined;
+    return assignee ? assignee.name : null;
   }
 }
 
@@ -114,6 +223,31 @@ function stageFor(classification: Classification, possibleDuplicateOf: string | 
   return STAGE.IN_PROGRESS;
 }
 
-function assigneeName(assignee: User | null): string | null {
-  return assignee ? assignee.name : null;
+function missingLabels(classification: Classification): string[] {
+  return classification.missingFields.map((field) => FIELD_LABEL[field]);
+}
+
+/** A field the new message did not have keeps the value already known. */
+function mergeFields(known: RequestFields, incoming: RequestFields): RequestFields {
+  return {
+    requestType: incoming.requestType ?? known.requestType,
+    counterparty: incoming.counterparty ?? known.counterparty,
+    counterpartyCountry: incoming.counterpartyCountry ?? known.counterpartyCountry,
+    counterpartyLegalAddress: incoming.counterpartyLegalAddress ?? known.counterpartyLegalAddress,
+    amountUsd: incoming.amountUsd ?? known.amountUsd,
+    subject: incoming.subject ?? known.subject,
+    neededBy: incoming.neededBy ?? known.neededBy,
+    counterpartySentOwnTemplate:
+      incoming.counterpartySentOwnTemplate ?? known.counterpartySentOwnTemplate,
+    clauseChangesRequested: incoming.clauseChangesRequested ?? known.clauseChangesRequested,
+  };
+}
+
+function sameClassification(before: Classification, after: Classification): boolean {
+  return (
+    before.outcome === after.outcome &&
+    before.workType === after.workType &&
+    before.missingFields.join() === after.missingFields.join() &&
+    before.reasons.join() === after.reasons.join()
+  );
 }
