@@ -23,14 +23,14 @@ Reglas que aplica:
 - Un pedido que el usuario no puede ver y un pedido que no existe devuelven la misma respuesta, un `404`. Así la respuesta no confirma que el pedido existe.
 - Cada consulta queda registrada con quién consultó, cuándo, qué pedido y si se permitió o se negó. El registro no guarda contenido del contrato.
 
-Los datos son ficticios y viven en memoria. La identidad está simulada con el encabezado `x-user-id`: no hay login.
+Los datos son ficticios y viven en memoria. La identidad está simulada con el encabezado `x-user-email`: no hay login. El mail identifica a quien consulta. Por dentro, los pedidos y el registro de consultas apuntan al identificador del usuario, así un cambio de mail no rompe esas referencias.
 
-| Usuario | Área | Relación con los pedidos |
+| Mail | Área | Relación con los pedidos |
 |---|---|---|
-| `laura` | Compras | Pidió `REQ-1001` |
-| `martin` | Comercial | Pidió `REQ-1002` |
-| `ana` | Legales | Tiene asignado `REQ-1001` |
-| `pedro` | Legales | Tiene asignado `REQ-1002` |
+| `laura.gomez@empresa.example` | Compras | Pidió `REQ-1001` |
+| `martin.ruiz@empresa.example` | Comercial | Pidió `REQ-1002` |
+| `ana.perez@empresa.example` | Legales | Tiene asignado `REQ-1001` |
+| `pedro.sosa@empresa.example` | Legales | Tiene asignado `REQ-1002` |
 
 ## Cómo correrlo
 
@@ -68,13 +68,13 @@ A mano, con la API levantada:
 
 ```sh
 # Laura consulta su pedido: recibe el estado
-curl -H 'x-user-id: laura' localhost:3000/requests/REQ-1001/status
+curl -H 'x-user-email: laura.gomez@empresa.example' localhost:3000/requests/REQ-1001/status
 
 # Martín consulta el pedido de Laura: 404
-curl -H 'x-user-id: martin' localhost:3000/requests/REQ-1001/status
+curl -H 'x-user-email: martin.ruiz@empresa.example' localhost:3000/requests/REQ-1001/status
 
 # Martín consulta un pedido que no existe: el mismo 404
-curl -H 'x-user-id: martin' localhost:3000/requests/REQ-9999/status
+curl -H 'x-user-email: martin.ruiz@empresa.example' localhost:3000/requests/REQ-9999/status
 ```
 
 ## Estructura
