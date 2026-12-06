@@ -1,4 +1,12 @@
-import { RequestContent, RequestRecord, ROLE, STAGE, User, WORK_TYPE } from './types';
+import {
+  REQUEST_TYPE,
+  RequestContent,
+  RequestRecord,
+  ROLE,
+  STAGE,
+  User,
+  WORK_TYPE,
+} from './types';
 
 /** Fictional users. Identity is simulated: there is no login. */
 export const USERS: User[] = [
@@ -42,20 +50,26 @@ export const USERS: User[] = [
 export const REQUESTS: RequestRecord[] = [
   {
     id: 'REQ-1001',
+    type: REQUEST_TYPE.NDA,
     stage: STAGE.PENDING_INFO,
+    workType: WORK_TYPE.TEMPLATES,
     requesterId: 'laura',
     assigneeId: 'ana',
     dueDate: '2026-12-14',
     missingInfo: ['Domicilio legal de la contraparte'],
+    possibleDuplicateOf: null,
     contentViewerIds: [],
   },
   {
     id: 'REQ-1002',
+    type: REQUEST_TYPE.SUPPLIER_CONTRACT,
     stage: STAGE.IN_REVIEW,
+    workType: WORK_TYPE.REVIEW,
     requesterId: 'martin',
     assigneeId: 'pedro',
     dueDate: '2026-12-18',
     missingInfo: [],
+    possibleDuplicateOf: null,
     contentViewerIds: ['martin'],
   },
 ];
@@ -64,16 +78,38 @@ export const REQUESTS: RequestRecord[] = [
 export const CONTENTS: RequestContent[] = [
   {
     requestId: 'REQ-1001',
-    counterparty: 'Acme S.A.',
-    originalMessage:
+    fields: {
+      requestType: REQUEST_TYPE.NDA,
+      counterparty: 'Acme S.A.',
+      counterpartyCountry: 'Argentina',
+      counterpartyLegalAddress: null,
+      amountUsd: null,
+      subject: null,
+      neededBy: '2026-12-14',
+      counterpartySentOwnTemplate: null,
+      clauseChangesRequested: null,
+    },
+    messages: [
       'Hola, necesito un acuerdo de confidencialidad con Acme, un proveedor nuevo. Arrancamos el lunes.',
+    ],
     documents: ['nda-acme-v1.docx'],
   },
   {
     requestId: 'REQ-1002',
-    counterparty: 'Globex Corp.',
-    originalMessage:
+    fields: {
+      requestType: REQUEST_TYPE.SUPPLIER_CONTRACT,
+      counterparty: 'Globex Corp.',
+      counterpartyCountry: 'Estados Unidos',
+      amountUsd: 30_000,
+      counterpartyLegalAddress: null,
+      subject: 'Servicios de consultoría',
+      neededBy: '2026-12-18',
+      counterpartySentOwnTemplate: null,
+      clauseChangesRequested: true,
+    },
+    messages: [
       'Globex nos devolvió el contrato de servicios con cambios en la cláusula de responsabilidad.',
+    ],
     documents: ['servicios-globex-v2.docx', 'cambios-globex.pdf'],
   },
 ];

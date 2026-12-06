@@ -10,6 +10,6 @@ export interface RequestStatusView {
   id: string;
   stage: Stage;
   assignee: string;
-  dueDate: string;
+  dueDate: string | null;
   missingInfo: string[];
 }

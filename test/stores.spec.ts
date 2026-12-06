@@ -1,12 +1,21 @@
 import { ContentStore, RequestRegistry } from '../src/shared/stores';
-import { RequestRecord, STAGE } from '../src/shared/types';
+import {
+  REQUEST_TYPE,
+  RequestContent,
+  RequestRecord,
+  STAGE,
+  WORK_TYPE,
+} from '../src/shared/types';
 
 const newRequest: Omit<RequestRecord, 'id'> = {
+  type: REQUEST_TYPE.NDA,
   stage: STAGE.IN_PROGRESS,
+  workType: WORK_TYPE.TEMPLATES,
   requesterId: 'laura',
   assigneeId: 'ana',
   dueDate: '2026-12-20',
   missingInfo: [],
+  possibleDuplicateOf: null,
   contentViewerIds: [],
 };
 
@@ -66,10 +75,20 @@ describe('RequestRegistry', () => {
 describe('ContentStore', () => {
   it('saves the content of a request and finds it afterwards', () => {
     const contents = new ContentStore();
-    const content = {
+    const content: RequestContent = {
       requestId: 'REQ-1003',
-      counterparty: 'Initech S.R.L.',
-      originalMessage: 'Necesito un acuerdo de confidencialidad con Initech.',
+      fields: {
+        requestType: REQUEST_TYPE.NDA,
+        counterparty: 'Initech S.R.L.',
+        counterpartyCountry: null,
+        counterpartyLegalAddress: null,
+        amountUsd: null,
+        subject: null,
+        neededBy: null,
+        counterpartySentOwnTemplate: null,
+        clauseChangesRequested: null,
+      },
+      messages: ['Necesito un acuerdo de confidencialidad con Initech.'],
       documents: [],
     };
 

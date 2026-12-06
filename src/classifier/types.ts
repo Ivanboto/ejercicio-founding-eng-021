@@ -1,4 +1,4 @@
-import { RequestType, WorkType } from '../shared/types';
+import { RequestFields, WorkType } from '../shared/types';
 
 /**
  * The contract between the intake agent and the classifier. The agent always
@@ -6,19 +6,7 @@ import { RequestType, WorkType } from '../shared/types';
  * and leaves the rest as null. It never fills a field with a guess, and it
  * does not know which fields are required: that is decided here.
  */
-export interface ExtractedFields {
-  requestType: RequestType | null;
-  counterparty: string | null;
-  counterpartyCountry: string | null;
-  counterpartyLegalAddress: string | null;
-  amountUsd: number | null;
-  subject: string | null;
-  neededBy: string | null;
-  /** True only when the message says so. Null means it was not mentioned. */
-  counterpartySentOwnTemplate: boolean | null;
-  /** True only when the message says so. Null means it was not mentioned. */
-  clauseChangesRequested: boolean | null;
-}
+export type ExtractedFields = RequestFields;
 
 export const FIELD = {
   REQUEST_TYPE: 'requestType',

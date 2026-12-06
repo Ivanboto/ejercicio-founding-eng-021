@@ -44,9 +44,16 @@ export class RequestStatusService {
     return {
       id: request.id,
       stage: request.stage,
-      assignee: this.users.findById(request.assigneeId)?.name ?? UNASSIGNED_LABEL,
+      assignee: this.assigneeName(request.assigneeId),
       dueDate: request.dueDate,
       missingInfo: request.missingInfo,
     };
+  }
+
+  private assigneeName(assigneeId: string | null): string {
+    if (!assigneeId) {
+      return UNASSIGNED_LABEL;
+    }
+    return this.users.findById(assigneeId)?.name ?? UNASSIGNED_LABEL;
   }
 }

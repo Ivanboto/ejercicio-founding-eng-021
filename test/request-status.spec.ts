@@ -41,6 +41,14 @@ describe('GET /requests/:id/status', () => {
     return content;
   };
 
+  const counterpartyOf = (requestId: string): string => {
+    const counterparty = contentOf(requestId).fields.counterparty;
+    if (!counterparty) {
+      throw new Error(`No fictional counterparty for ${requestId}`);
+    }
+    return counterparty;
+  };
+
   const getStatus = (requestId: string, email?: string) => {
     const call = request(app.getHttpServer()).get(`/requests/${requestId}/status`);
     return email ? call.set(USER_EMAIL_HEADER, email) : call;
@@ -60,8 +68,10 @@ describe('GET /requests/:id/status', () => {
 
     const content = contentOf(EXISTING_REQUEST);
     const raw = JSON.stringify(response.body);
-    expect(raw).not.toContain(content.counterparty);
-    expect(raw).not.toContain(content.originalMessage);
+    expect(raw).not.toContain(counterpartyOf(EXISTING_REQUEST));
+    for (const message of content.messages) {
+      expect(raw).not.toContain(message);
+    }
     for (const document of content.documents) {
       expect(raw).not.toContain(document);
     }
@@ -79,7 +89,7 @@ describe('GET /requests/:id/status', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.PENDING_INFO });
-    expect(JSON.stringify(response.body)).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
+    expect(JSON.stringify(response.body)).not.toContain(counterpartyOf(EXISTING_REQUEST));
   });
 
   it('does not reveal the status, the content or the existence of a request to an unauthorized user', async () => {
@@ -93,7 +103,7 @@ describe('GET /requests/:id/status', () => {
     const raw = JSON.stringify(unauthorized.body);
     expect(raw).not.toContain(STAGE.PENDING_INFO);
     expect(raw).not.toContain('Ana');
-    expect(raw).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
+    expect(raw).not.toContain(counterpartyOf(EXISTING_REQUEST));
   });
 
   it('does not let a requester see the status of a request made by someone else', async () => {
@@ -131,6 +141,6 @@ describe('GET /requests/:id/status', () => {
     expect(Number.isNaN(Date.parse(entries[0].at))).toBe(false);
 
     const raw = JSON.stringify(entries);
-    expect(raw).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
+    expect(raw).not.toContain(counterpartyOf(EXISTING_REQUEST));
   });
 });
