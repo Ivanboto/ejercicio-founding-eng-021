@@ -1,0 +1,49 @@
+import { RequestContent, RequestRecord, ROLE, STAGE, User } from './types';
+
+/** Fictional users. Identity is simulated: there is no login. */
+export const USERS: User[] = [
+  { id: 'laura', name: 'Laura Gómez', area: 'Compras', role: ROLE.EMPLOYEE },
+  { id: 'martin', name: 'Martín Ruiz', area: 'Comercial', role: ROLE.EMPLOYEE },
+  { id: 'ana', name: 'Ana Pérez', area: 'Legales', role: ROLE.LEGAL },
+  { id: 'pedro', name: 'Pedro Sosa', area: 'Legales', role: ROLE.LEGAL },
+];
+
+/** Fictional requests, as the registry stores them: status only. */
+export const REQUESTS: RequestRecord[] = [
+  {
+    id: 'REQ-1001',
+    stage: STAGE.PENDING_INFO,
+    requesterId: 'laura',
+    assigneeId: 'ana',
+    dueDate: '2026-12-14',
+    missingInfo: ['Domicilio legal de la contraparte'],
+    contentViewerIds: [],
+  },
+  {
+    id: 'REQ-1002',
+    stage: STAGE.IN_REVIEW,
+    requesterId: 'martin',
+    assigneeId: 'pedro',
+    dueDate: '2026-12-18',
+    missingInfo: [],
+    contentViewerIds: ['martin'],
+  },
+];
+
+/** Fictional content, kept apart from the registry. */
+export const CONTENTS: RequestContent[] = [
+  {
+    requestId: 'REQ-1001',
+    counterparty: 'Acme S.A.',
+    originalMessage:
+      'Hola, necesito un acuerdo de confidencialidad con Acme, un proveedor nuevo. Arrancamos el lunes.',
+    documents: ['nda-acme-v1.docx'],
+  },
+  {
+    requestId: 'REQ-1002',
+    counterparty: 'Globex Corp.',
+    originalMessage:
+      'Globex nos devolvió el contrato de servicios con cambios en la cláusula de responsabilidad.',
+    documents: ['servicios-globex-v2.docx', 'cambios-globex.pdf'],
+  },
+];
