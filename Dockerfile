@@ -11,4 +11,5 @@ COPY test ./test
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# Node runs directly, so the stop signal reaches the app and not npm.
+CMD ["node", "-r", "ts-node/register", "src/main.ts"]
