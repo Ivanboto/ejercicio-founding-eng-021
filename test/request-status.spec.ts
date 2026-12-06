@@ -1,0 +1,115 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from '../src/permissions/audit-log';
+import { USER_HEADER } from '../src/permissions/identity.guard';
+import { ContentStore } from '../src/permissions/stores';
+import { RequestContent, STAGE } from '../src/permissions/types';
+
+const EXISTING_REQUEST = 'REQ-1001'; // requested by laura, assigned to ana
+const MISSING_REQUEST = 'REQ-9999';
+
+describe('GET /requests/:id/status', () => {
+  let app: INestApplication;
+  let audit: AuditLog;
+  let contents: ContentStore;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+    audit = app.get(AuditLog);
+    contents = app.get(ContentStore);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  const contentOf = (requestId: string): RequestContent => {
+    const content = contents.findByRequestId(requestId);
+    if (!content) {
+      throw new Error(`No fictional content for ${requestId}`);
+    }
+    return content;
+  };
+
+  const getStatus = (requestId: string, userId?: string) => {
+    const call = request(app.getHttpServer()).get(`/requests/${requestId}/status`);
+    return userId ? call.set(USER_HEADER, userId) : call;
+  };
+
+  it('returns only the status to the person who made the request', async () => {
+    const response = await getStatus(EXISTING_REQUEST, 'laura');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      id: 'REQ-1001',
+      stage: STAGE.PENDING_INFO,
+      assignee: 'Ana Pérez',
+      dueDate: '2026-12-14',
+      missingInfo: ['Domicilio legal de la contraparte'],
+    });
+
+    const content = contentOf(EXISTING_REQUEST);
+    const raw = JSON.stringify(response.body);
+    expect(raw).not.toContain(content.counterparty);
+    expect(raw).not.toContain(content.originalMessage);
+    for (const document of content.documents) {
+      expect(raw).not.toContain(document);
+    }
+  });
+
+  it('does not reveal the status, the content or the existence of a request to an unauthorized user', async () => {
+    const unauthorized = await getStatus(EXISTING_REQUEST, 'martin');
+    const nonexistent = await getStatus(MISSING_REQUEST, 'martin');
+
+    expect(unauthorized.status).toBe(404);
+    expect(unauthorized.body).toEqual(nonexistent.body);
+    expect(unauthorized.status).toBe(nonexistent.status);
+
+    const raw = JSON.stringify(unauthorized.body);
+    expect(raw).not.toContain(STAGE.PENDING_INFO);
+    expect(raw).not.toContain('Ana');
+    expect(raw).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
+  });
+
+  it('does not let a requester see the status of a request made by someone else', async () => {
+    const response = await getStatus('REQ-1002', 'laura');
+
+    expect(response.status).toBe(404);
+  });
+
+  it('rejects a call without a known identity', async () => {
+    const anonymous = await getStatus(EXISTING_REQUEST);
+    const unknownUser = await getStatus(EXISTING_REQUEST, 'nobody');
+
+    expect(anonymous.status).toBe(401);
+    expect(unknownUser.status).toBe(401);
+  });
+
+  it('records who asked, for which request and the outcome, without any content', async () => {
+    await getStatus(EXISTING_REQUEST, 'laura');
+    await getStatus(EXISTING_REQUEST, 'martin');
+
+    const entries = audit.all();
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toMatchObject({
+      userId: 'laura',
+      action: AUDIT_ACTION.READ_STATUS,
+      requestId: EXISTING_REQUEST,
+      outcome: AUDIT_OUTCOME.ALLOWED,
+    });
+    expect(entries[1]).toMatchObject({
+      userId: 'martin',
+      action: AUDIT_ACTION.READ_STATUS,
+      requestId: EXISTING_REQUEST,
+      outcome: AUDIT_OUTCOME.DENIED,
+    });
+    expect(Number.isNaN(Date.parse(entries[0].at))).toBe(false);
+
+    const raw = JSON.stringify(entries);
+    expect(raw).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
+  });
+});
