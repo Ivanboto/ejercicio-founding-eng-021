@@ -24,6 +24,16 @@ export interface User {
   workType?: WorkType;
 }
 
+export const REQUEST_TYPE = {
+  NDA: 'nda',
+  SUPPLIER_CONTRACT: 'supplier_contract',
+  DOCUMENT_REVIEW: 'document_review',
+  /** A request that does not fit any existing model. */
+  OTHER: 'other',
+} as const;
+
+export type RequestType = (typeof REQUEST_TYPE)[keyof typeof REQUEST_TYPE];
+
 export const STAGE = {
   PENDING_INFO: 'pending_info',
   PENDING_LEGAL_DECISION: 'pending_legal_decision',
