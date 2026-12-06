@@ -39,3 +39,21 @@ Sin Docker:
 ```sh
 npm test
 ```
+
+## Cómo correr la demo
+
+Con la API levantada, en otra terminal y en este orden:
+
+```sh
+demo/01-standard-request.sh
+demo/02-missing-information.sh
+demo/03-counterparty-asks-for-changes.sh
+demo/04-authorized-read.sh
+demo/05-unauthorized-read.sh
+```
+
+Cada paso muestra lo que entra y lo que sale. Necesitan `curl` y `jq`.
+
+La consola de la API muestra, por cada paso, quién hizo qué sobre qué pedido, sin contenido del contrato.
+
+Los datos viven en memoria. Para repetir la demo desde cero hay que reiniciar la API.
