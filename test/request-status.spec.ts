@@ -12,6 +12,8 @@ const MISSING_REQUEST = 'REQ-9999';
 
 const LAURA = 'laura.gomez@empresa.example';
 const MARTIN = 'martin.ruiz@empresa.example';
+const ANA = 'ana.perez@empresa.example';
+const PEDRO = 'pedro.sosa@empresa.example';
 const UNKNOWN_EMAIL = 'nobody@empresa.example';
 
 describe('GET /requests/:id/status', () => {
@@ -63,6 +65,21 @@ describe('GET /requests/:id/status', () => {
     for (const document of content.documents) {
       expect(raw).not.toContain(document);
     }
+  });
+
+  it('returns the status to the Legal member who has the request assigned', async () => {
+    const response = await getStatus(EXISTING_REQUEST, ANA);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.PENDING_INFO });
+  });
+
+  it('returns the status, and no content, to a Legal member without the request assigned', async () => {
+    const response = await getStatus(EXISTING_REQUEST, PEDRO);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: EXISTING_REQUEST, stage: STAGE.PENDING_INFO });
+    expect(JSON.stringify(response.body)).not.toContain(contentOf(EXISTING_REQUEST).counterparty);
   });
 
   it('does not reveal the status, the content or the existence of a request to an unauthorized user', async () => {
