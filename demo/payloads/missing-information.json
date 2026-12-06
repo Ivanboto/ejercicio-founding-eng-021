@@ -1,0 +1,11 @@
+{
+  "channel": "bot",
+  "senderEmail": "martin.ruiz@empresa.example",
+  "message": "Necesito un contrato con Umbrella para el servicio de limpieza de las oficinas.",
+  "attachments": [],
+  "fields": {
+    "requestType": "supplier_contract",
+    "counterparty": "Umbrella S.A.",
+    "subject": "Servicio de limpieza de oficinas"
+  }
+}

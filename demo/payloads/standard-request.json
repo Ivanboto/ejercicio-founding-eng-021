@@ -1,0 +1,13 @@
+{
+  "channel": "mailbox",
+  "senderEmail": "laura.gomez@empresa.example",
+  "message": "Hola, necesito un acuerdo de confidencialidad con Initech para el lunes 21. Es una empresa argentina, con domicilio en Av. Santa Fe 900, CABA.",
+  "attachments": [],
+  "fields": {
+    "requestType": "nda",
+    "counterparty": "Initech S.R.L.",
+    "counterpartyCountry": "Argentina",
+    "counterpartyLegalAddress": "Av. Santa Fe 900, CABA",
+    "neededBy": "2026-12-21"
+  }
+}

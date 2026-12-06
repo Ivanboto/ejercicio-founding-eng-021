@@ -1,0 +1,10 @@
+{
+  "channel": "mailbox",
+  "senderEmail": "contratos@initech.example",
+  "message": "Recibimos el acuerdo. Queremos cambiar la cláusula de plazo antes de firmar.",
+  "attachments": [],
+  "requestId": "REQ-1003",
+  "fields": {
+    "clauseChangesRequested": true
+  }
+}
