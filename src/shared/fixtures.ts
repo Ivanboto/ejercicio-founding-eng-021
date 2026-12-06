@@ -1,11 +1,41 @@
-import { RequestContent, RequestRecord, ROLE, STAGE, User } from './types';
+import { RequestContent, RequestRecord, ROLE, STAGE, User, WORK_TYPE } from './types';
 
 /** Fictional users. Identity is simulated: there is no login. */
 export const USERS: User[] = [
   { id: 'laura', email: 'laura.gomez@empresa.example', name: 'Laura Gómez', area: 'Compras', role: ROLE.EMPLOYEE },
   { id: 'martin', email: 'martin.ruiz@empresa.example', name: 'Martín Ruiz', area: 'Comercial', role: ROLE.EMPLOYEE },
-  { id: 'ana', email: 'ana.perez@empresa.example', name: 'Ana Pérez', area: 'Legales', role: ROLE.LEGAL },
-  { id: 'pedro', email: 'pedro.sosa@empresa.example', name: 'Pedro Sosa', area: 'Legales', role: ROLE.LEGAL },
+  {
+    id: 'ana',
+    email: 'ana.perez@empresa.example',
+    name: 'Ana Pérez',
+    area: 'Legales',
+    role: ROLE.LEGAL,
+    workType: WORK_TYPE.TEMPLATES,
+  },
+  {
+    id: 'diego',
+    email: 'diego.castro@empresa.example',
+    name: 'Diego Castro',
+    area: 'Legales',
+    role: ROLE.LEGAL,
+    workType: WORK_TYPE.TEMPLATES,
+  },
+  {
+    id: 'sofia',
+    email: 'sofia.diaz@empresa.example',
+    name: 'Sofía Díaz',
+    area: 'Legales',
+    role: ROLE.LEGAL,
+    workType: WORK_TYPE.DRAFTING,
+  },
+  {
+    id: 'pedro',
+    email: 'pedro.sosa@empresa.example',
+    name: 'Pedro Sosa',
+    area: 'Legales',
+    role: ROLE.LEGAL,
+    workType: WORK_TYPE.REVIEW,
+  },
 ];
 
 /** Fictional requests, as the registry stores them: status only. */

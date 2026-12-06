@@ -5,16 +5,28 @@ export const ROLE = {
 
 export type Role = (typeof ROLE)[keyof typeof ROLE];
 
+/** The three kinds of work the Legal team does. */
+export const WORK_TYPE = {
+  TEMPLATES: 'templates',
+  DRAFTING: 'drafting',
+  REVIEW: 'review',
+} as const;
+
+export type WorkType = (typeof WORK_TYPE)[keyof typeof WORK_TYPE];
+
 export interface User {
   id: string;
   email: string;
   name: string;
   area: string;
   role: Role;
+  /** Only Legal members have one. */
+  workType?: WorkType;
 }
 
 export const STAGE = {
   PENDING_INFO: 'pending_info',
+  PENDING_LEGAL_DECISION: 'pending_legal_decision',
   IN_PROGRESS: 'in_progress',
   IN_REVIEW: 'in_review',
   WAITING_COUNTERPARTY: 'waiting_counterparty',
