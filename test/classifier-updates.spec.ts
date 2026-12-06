@@ -46,7 +46,8 @@ describe('POST /classifier/messages with new information about a request', () =>
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
+    // The audit log also writes to the console. Tests keep it quiet.
+    app = moduleRef.createNestApplication({ logger: false });
     await app.init();
     audit = app.get(AuditLog);
     contents = app.get(ContentStore);

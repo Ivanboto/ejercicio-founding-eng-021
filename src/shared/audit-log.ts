@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 export const AUDIT_ACTION = {
   READ_STATUS: 'read_status',
@@ -25,17 +25,34 @@ export interface AuditEntry {
 
 /**
  * Records who did what and when. An entry only has identifiers and rule
- * codes, so the content of a contract cannot end up in this log.
+ * codes, so the content of a contract cannot end up in this log. Each entry
+ * is also written to the console, with the same fields and nothing else.
  */
 @Injectable()
 export class AuditLog {
   private readonly entries: AuditEntry[] = [];
+  private readonly logger = new Logger(AuditLog.name);
 
   record(entry: Omit<AuditEntry, 'at' | 'codes'> & { codes?: readonly string[] }): void {
-    this.entries.push({ at: new Date().toISOString(), codes: [], ...entry });
+    const recorded: AuditEntry = { at: new Date().toISOString(), codes: [], ...entry };
+    this.entries.push(recorded);
+    this.logger.log(formatEntry(recorded));
   }
 
   all(): readonly AuditEntry[] {
     return this.entries;
   }
+}
+
+function formatEntry(entry: AuditEntry): string {
+  const parts = [
+    `user=${entry.userId}`,
+    `action=${entry.action}`,
+    `request=${entry.requestId}`,
+    `outcome=${entry.outcome}`,
+  ];
+  if (entry.codes.length > 0) {
+    parts.push(`codes=${entry.codes.join(',')}`);
+  }
+  return parts.join(' ');
 }
