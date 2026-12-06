@@ -1,5 +1,5 @@
 import { decideAccess } from '../src/permissions/access-policy';
-import { RequestRecord, ROLE, STAGE, User } from '../src/permissions/types';
+import { RequestRecord, ROLE, STAGE, User } from '../src/shared/types';
 
 const requester: User = { id: 'laura', email: 'laura@empresa.example', name: 'Laura', area: 'Compras', role: ROLE.EMPLOYEE };
 const assignee: User = { id: 'ana', email: 'ana@empresa.example', name: 'Ana', area: 'Legales', role: ROLE.LEGAL };

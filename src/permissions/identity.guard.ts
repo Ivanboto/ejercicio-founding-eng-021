@@ -5,8 +5,8 @@ import {
   UnauthorizedException,
   createParamDecorator,
 } from '@nestjs/common';
-import { UserStore } from './stores';
-import { User } from './types';
+import { UserStore } from '../shared/stores';
+import { User } from '../shared/types';
 
 export const USER_EMAIL_HEADER = 'x-user-email';
 const IDENTITY_REQUIRED_MESSAGE = 'Identity required';

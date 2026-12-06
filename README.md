@@ -76,18 +76,3 @@ curl -H 'x-user-email: martin.ruiz@empresa.example' localhost:3000/requests/REQ-
 # Martín consulta un pedido que no existe: el mismo 404
 curl -H 'x-user-email: martin.ruiz@empresa.example' localhost:3000/requests/REQ-9999/status
 ```
-
-## Estructura
-
-```
-src/permissions/
-  access-policy.ts            La decisión de quién ve qué, en un solo lugar
-  request-status.service.ts   Aplica la decisión y arma la respuesta
-  requests.controller.ts      El endpoint
-  identity.guard.ts           Identidad simulada
-  audit-log.ts                Registro de consultas, sin contenido
-  stores.ts, fixtures.ts      Datos ficticios en memoria
-test/
-  access-policy.spec.ts       Una prueba por cada fila de la tabla de permisos
-  request-status.spec.ts      Las pruebas del endpoint
-```

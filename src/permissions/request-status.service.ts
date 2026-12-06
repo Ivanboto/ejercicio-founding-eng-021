@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { decideAccess, NO_ACCESS } from './access-policy';
-import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from './audit-log';
-import { RequestRegistry, UserStore } from './stores';
-import { RequestStatusView, User } from './types';
+import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from '../shared/audit-log';
+import { RequestRegistry, UserStore } from '../shared/stores';
+import { User } from '../shared/types';
+import { RequestStatusView } from './types';
 
 const REQUEST_NOT_FOUND_MESSAGE = 'Request not found';
 const UNASSIGNED_LABEL = 'Sin asignar';

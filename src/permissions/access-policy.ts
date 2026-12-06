@@ -1,4 +1,5 @@
-import { Access, RequestRecord, ROLE, User } from './types';
+import { RequestRecord, ROLE, User } from '../shared/types';
+import { Access } from './types';
 
 export const NO_ACCESS: Access = { status: false, content: false };
 

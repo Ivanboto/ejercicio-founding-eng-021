@@ -2,10 +2,10 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from '../src/permissions/audit-log';
+import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from '../src/shared/audit-log';
 import { USER_EMAIL_HEADER } from '../src/permissions/identity.guard';
-import { ContentStore } from '../src/permissions/stores';
-import { RequestContent, STAGE } from '../src/permissions/types';
+import { ContentStore } from '../src/shared/stores';
+import { RequestContent, STAGE } from '../src/shared/types';
 
 const EXISTING_REQUEST = 'REQ-1001'; // requested by laura, assigned to ana
 const MISSING_REQUEST = 'REQ-9999';
