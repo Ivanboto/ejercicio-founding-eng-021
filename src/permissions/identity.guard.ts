@@ -8,13 +8,16 @@ import {
 import { UserStore } from './stores';
 import { User } from './types';
 
-export const USER_HEADER = 'x-user-id';
+export const USER_EMAIL_HEADER = 'x-user-email';
 const IDENTITY_REQUIRED_MESSAGE = 'Identity required';
 
 /**
- * Simulated identity. In a real deployment the user comes from the session of
+ * Simulated identity. In a real deployment the email comes from the session of
  * the company's login, never from something the caller writes in a message.
  * Here a header stands in for that session.
+ *
+ * The email only identifies the caller. Requests and audit entries point to
+ * the internal user id, so a change of email does not break those links.
  */
 @Injectable()
 export class IdentityGuard implements CanActivate {
@@ -22,8 +25,8 @@ export class IdentityGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const httpRequest = context.switchToHttp().getRequest();
-    const userId = httpRequest.headers[USER_HEADER];
-    const user = typeof userId === 'string' ? this.users.findById(userId) : undefined;
+    const email = httpRequest.headers[USER_EMAIL_HEADER];
+    const user = typeof email === 'string' ? this.users.findByEmail(email) : undefined;
 
     if (!user) {
       throw new UnauthorizedException(IDENTITY_REQUIRED_MESSAGE);

@@ -3,12 +3,16 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { AUDIT_ACTION, AUDIT_OUTCOME, AuditLog } from '../src/permissions/audit-log';
-import { USER_HEADER } from '../src/permissions/identity.guard';
+import { USER_EMAIL_HEADER } from '../src/permissions/identity.guard';
 import { ContentStore } from '../src/permissions/stores';
 import { RequestContent, STAGE } from '../src/permissions/types';
 
 const EXISTING_REQUEST = 'REQ-1001'; // requested by laura, assigned to ana
 const MISSING_REQUEST = 'REQ-9999';
+
+const LAURA = 'laura.gomez@empresa.example';
+const MARTIN = 'martin.ruiz@empresa.example';
+const UNKNOWN_EMAIL = 'nobody@empresa.example';
 
 describe('GET /requests/:id/status', () => {
   let app: INestApplication;
@@ -35,13 +39,13 @@ describe('GET /requests/:id/status', () => {
     return content;
   };
 
-  const getStatus = (requestId: string, userId?: string) => {
+  const getStatus = (requestId: string, email?: string) => {
     const call = request(app.getHttpServer()).get(`/requests/${requestId}/status`);
-    return userId ? call.set(USER_HEADER, userId) : call;
+    return email ? call.set(USER_EMAIL_HEADER, email) : call;
   };
 
   it('returns only the status to the person who made the request', async () => {
-    const response = await getStatus(EXISTING_REQUEST, 'laura');
+    const response = await getStatus(EXISTING_REQUEST, LAURA);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -62,8 +66,8 @@ describe('GET /requests/:id/status', () => {
   });
 
   it('does not reveal the status, the content or the existence of a request to an unauthorized user', async () => {
-    const unauthorized = await getStatus(EXISTING_REQUEST, 'martin');
-    const nonexistent = await getStatus(MISSING_REQUEST, 'martin');
+    const unauthorized = await getStatus(EXISTING_REQUEST, MARTIN);
+    const nonexistent = await getStatus(MISSING_REQUEST, MARTIN);
 
     expect(unauthorized.status).toBe(404);
     expect(unauthorized.body).toEqual(nonexistent.body);
@@ -76,22 +80,22 @@ describe('GET /requests/:id/status', () => {
   });
 
   it('does not let a requester see the status of a request made by someone else', async () => {
-    const response = await getStatus('REQ-1002', 'laura');
+    const response = await getStatus('REQ-1002', LAURA);
 
     expect(response.status).toBe(404);
   });
 
   it('rejects a call without a known identity', async () => {
     const anonymous = await getStatus(EXISTING_REQUEST);
-    const unknownUser = await getStatus(EXISTING_REQUEST, 'nobody');
+    const unknownUser = await getStatus(EXISTING_REQUEST, UNKNOWN_EMAIL);
 
     expect(anonymous.status).toBe(401);
     expect(unknownUser.status).toBe(401);
   });
 
   it('records who asked, for which request and the outcome, without any content', async () => {
-    await getStatus(EXISTING_REQUEST, 'laura');
-    await getStatus(EXISTING_REQUEST, 'martin');
+    await getStatus(EXISTING_REQUEST, LAURA);
+    await getStatus(EXISTING_REQUEST, MARTIN);
 
     const entries = audit.all();
     expect(entries).toHaveLength(2);

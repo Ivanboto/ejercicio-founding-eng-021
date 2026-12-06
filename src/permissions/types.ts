@@ -7,6 +7,7 @@ export type Role = (typeof ROLE)[keyof typeof ROLE];
 
 export interface User {
   id: string;
+  email: string;
   name: string;
   area: string;
   role: Role;

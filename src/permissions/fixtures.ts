@@ -2,10 +2,10 @@ import { RequestContent, RequestRecord, ROLE, STAGE, User } from './types';
 
 /** Fictional users. Identity is simulated: there is no login. */
 export const USERS: User[] = [
-  { id: 'laura', name: 'Laura Gómez', area: 'Compras', role: ROLE.EMPLOYEE },
-  { id: 'martin', name: 'Martín Ruiz', area: 'Comercial', role: ROLE.EMPLOYEE },
-  { id: 'ana', name: 'Ana Pérez', area: 'Legales', role: ROLE.LEGAL },
-  { id: 'pedro', name: 'Pedro Sosa', area: 'Legales', role: ROLE.LEGAL },
+  { id: 'laura', email: 'laura.gomez@empresa.example', name: 'Laura Gómez', area: 'Compras', role: ROLE.EMPLOYEE },
+  { id: 'martin', email: 'martin.ruiz@empresa.example', name: 'Martín Ruiz', area: 'Comercial', role: ROLE.EMPLOYEE },
+  { id: 'ana', email: 'ana.perez@empresa.example', name: 'Ana Pérez', area: 'Legales', role: ROLE.LEGAL },
+  { id: 'pedro', email: 'pedro.sosa@empresa.example', name: 'Pedro Sosa', area: 'Legales', role: ROLE.LEGAL },
 ];
 
 /** Fictional requests, as the registry stores them: status only. */

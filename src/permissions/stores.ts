@@ -9,6 +9,10 @@ export class UserStore {
   findById(id: string): User | undefined {
     return USERS.find((user) => user.id === id);
   }
+
+  findByEmail(email: string): User | undefined {
+    return USERS.find((user) => user.email === email.toLowerCase());
+  }
 }
 
 @Injectable()

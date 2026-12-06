@@ -1,10 +1,10 @@
 import { decideAccess } from '../src/permissions/access-policy';
 import { RequestRecord, ROLE, STAGE, User } from '../src/permissions/types';
 
-const requester: User = { id: 'laura', name: 'Laura', area: 'Compras', role: ROLE.EMPLOYEE };
-const assignee: User = { id: 'ana', name: 'Ana', area: 'Legales', role: ROLE.LEGAL };
-const otherLegal: User = { id: 'pedro', name: 'Pedro', area: 'Legales', role: ROLE.LEGAL };
-const unrelated: User = { id: 'martin', name: 'Martín', area: 'Comercial', role: ROLE.EMPLOYEE };
+const requester: User = { id: 'laura', email: 'laura@empresa.example', name: 'Laura', area: 'Compras', role: ROLE.EMPLOYEE };
+const assignee: User = { id: 'ana', email: 'ana@empresa.example', name: 'Ana', area: 'Legales', role: ROLE.LEGAL };
+const otherLegal: User = { id: 'pedro', email: 'pedro@empresa.example', name: 'Pedro', area: 'Legales', role: ROLE.LEGAL };
+const unrelated: User = { id: 'martin', email: 'martin@empresa.example', name: 'Martín', area: 'Comercial', role: ROLE.EMPLOYEE };
 
 const request: RequestRecord = {
   id: 'REQ-1',
