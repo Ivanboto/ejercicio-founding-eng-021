@@ -1,4 +1,4 @@
-import { RequestFields, WorkType } from '../shared/types';
+import { RequestFields, Stage, WorkType } from '../shared/types';
 
 /**
  * The contract between the intake agent and the classifier. The agent always
@@ -50,4 +50,40 @@ export interface Classification {
   reasons: Reason[];
   /** Which kind of Legal work the request needs. Null while info is missing. */
   workType: WorkType | null;
+}
+
+export const CHANNEL = {
+  MAILBOX: 'mailbox',
+  BOT: 'bot',
+} as const;
+
+export type Channel = (typeof CHANNEL)[keyof typeof CHANNEL];
+
+/** What the intake agent sends for each message that arrives. */
+export interface IncomingMessage {
+  channel: Channel;
+  /** Comes from the account that wrote the message, not from its text. */
+  senderEmail: string;
+  message: string;
+  attachments: string[];
+  fields: ExtractedFields;
+}
+
+/** The answer for the requester. It goes out through the channel they used. */
+export interface Reply {
+  channel: Channel;
+  to: string;
+  text: string;
+}
+
+export interface ClassifierResult {
+  requestId: string;
+  outcome: Outcome;
+  stage: Stage;
+  reasons: Reason[];
+  missingFields: Field[];
+  workType: WorkType | null;
+  assignee: string | null;
+  possibleDuplicateOf: string | null;
+  reply: Reply;
 }
